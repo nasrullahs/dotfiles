@@ -119,6 +119,7 @@ def convert(src):
     blocks = []
     para = []
     list_items = []
+    list_indent = None
 
     def flush_para():
         if para:
@@ -126,9 +127,11 @@ def convert(src):
             para.clear()
 
     def flush_list():
+        nonlocal list_indent
         if list_items:
             blocks.append(render_list(list_items))
             list_items.clear()
+        list_indent = None
 
     heading_re = re.compile(r"^(\*+)\s+(.*)$")
     bullet_re = re.compile(r"^(\s*)[-+]\s+(.*)$")
@@ -213,6 +216,7 @@ def convert(src):
         if m:
             flush_para()
             list_items.append((depth_of(m.group(1)), "1.", convert_inline(m.group(2))))
+            list_indent = len(m.group(1).replace("\t", "  "))
             i += 1
             continue
 
@@ -220,6 +224,16 @@ def convert(src):
         if m:
             flush_para()
             list_items.append((depth_of(m.group(1)), "-", convert_inline(m.group(2))))
+            list_indent = len(m.group(1).replace("\t", "  "))
+            i += 1
+            continue
+
+        leading_whitespace = line[:len(line) - len(line.lstrip())]
+        indent = len(leading_whitespace.replace("\t", "  "))
+        if list_items and indent > list_indent:
+            depth, marker, content = list_items[-1]
+            list_items[-1] = (depth, marker,
+                              f"{content} {convert_inline(line.strip())}")
             i += 1
             continue
 
