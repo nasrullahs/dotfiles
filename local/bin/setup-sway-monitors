@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Arrange Sway outputs using saved monitor identities and scales."""
+
+import argparse
+import json
+import math
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+
+def sway_request(message_type, message=None):
+    command = ["swaymsg", "-r", "-t", message_type]
+    if message is not None:
+        command.append(message)
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError(
+            f"swaymsg failed: {result.stderr.strip()} {result.stdout.strip()}"
+        )
+    return json.loads(result.stdout)
+
+
+def run_commands(commands):
+    for command in commands:
+        for reply in sway_request("command", command):
+            if not reply["success"]:
+                raise RuntimeError(f"{command}: {reply}")
+
+
+def monitor_identifier(output):
+    return f"{output['make']} {output['model']} {output['serial']}"
+
+
+def desktop_outputs(outputs):
+    return [output for output in outputs if not output.get("non_desktop", False)]
+
+
+def connected_identifiers(outputs):
+    # Disabled panels remain connected. Ignoring active/power/scale prevents
+    # our own output commands from undoing manual laptop overrides.
+    return frozenset(
+        monitor_identifier(output) for output in desktop_outputs(outputs)
+    )
+
+
+def load_settings(config_path):
+    with config_path.open() as config_file:
+        settings = json.load(config_file)
+    if settings["laptop"] not in settings["monitors"]:
+        raise ValueError("The laptop must have an entry in monitors.json")
+    for identifier, monitor in settings["monitors"].items():
+        scale = monitor["scale"]
+        if (
+            isinstance(scale, bool)
+            or not isinstance(scale, (int, float))
+            or not math.isfinite(scale)
+            or scale <= 0
+        ):
+            raise ValueError(f"Invalid scale for {identifier}: {scale}")
+        for field in ("width", "height", "refresh"):
+            value = monitor["mode"][field]
+            if type(value) is not int or value <= 0:
+                raise ValueError(f"Invalid mode {field} for {identifier}")
+        if identifier != settings["laptop"]:
+            if monitor.get("side") not in ("left", "right"):
+                raise ValueError(f"Set side to left or right for {identifier}")
+    return settings
+
+
+def plan_layout(outputs, settings, laptop_state="auto"):
+    connected = desktop_outputs(outputs)
+    identifiers = connected_identifiers(connected)
+    if len(identifiers) != len(connected):
+        raise ValueError("Connected monitors have duplicate make/model/serial identifiers")
+    unknown = identifiers - settings["monitors"].keys()
+    if unknown:
+        raise ValueError(
+            f"No saved settings for: {', '.join(sorted(unknown))}. "
+            f"Run --list and update monitors.json."
+        )
+    if settings["laptop"] not in identifiers:
+        raise ValueError("The configured laptop panel is not connected")
+    if len(connected) > 3:
+        raise ValueError("Only the laptop and up to two external monitors are supported")
+    if len(connected) == 1 and laptop_state == "off":
+        raise ValueError("Cannot turn off the laptop when no external monitor is connected")
+
+    layout = []
+    for output in connected:
+        identifier = monitor_identifier(output)
+        monitor = settings["monitors"][identifier]
+        mode_available = any(
+            all(mode[field] == monitor["mode"][field]
+                for field in ("width", "height", "refresh"))
+            for mode in output["modes"]
+        )
+        if not mode_available:
+            raise ValueError(f"Saved mode is not available on {identifier}: {monitor['mode']}")
+        layout.append({
+            "identifier": identifier,
+            "name": output["name"],
+            "mode": monitor["mode"],
+            "scale": monitor["scale"],
+            "width": math.floor(monitor["mode"]["width"] / monitor["scale"] + 0.5),
+            "height": math.floor(monitor["mode"]["height"] / monitor["scale"] + 0.5),
+            "enabled": True,
+            "x": 0,
+            "y": 0,
+        })
+
+    laptop = next(monitor for monitor in layout
+                  if monitor["identifier"] == settings["laptop"])
+    external = [monitor for monitor in layout if monitor is not laptop]
+    if len(external) == 2:
+        sides = {settings["monitors"][monitor["identifier"]]["side"]
+                 for monitor in external}
+        if sides != {"left", "right"}:
+            raise ValueError("Two external monitors require one left monitor and one right monitor")
+        external.sort(key=lambda monitor: settings["monitors"][monitor["identifier"]]["side"])
+        external[1]["x"] = external[0]["width"]
+        laptop["enabled"] = laptop_state == "on"
+        laptop["x"] = (sum(monitor["width"] for monitor in external) - laptop["width"]) // 2
+        laptop["y"] = max(monitor["height"] for monitor in external)
+    elif len(external) == 1:
+        laptop["enabled"] = laptop_state != "off"
+        if laptop["enabled"]:
+            combined_width = max(laptop["width"], external[0]["width"])
+            external[0]["x"] = (combined_width - external[0]["width"]) // 2
+            laptop["x"] = (combined_width - laptop["width"]) // 2
+            laptop["y"] = external[0]["height"]
+
+    # Enable external outputs before disabling the laptop.
+    return external + [laptop]
+
+
+def output_commands(layout):
+    commands = []
+    for monitor in layout:
+        identifier = json.dumps(monitor["identifier"], ensure_ascii=False)
+        if monitor["enabled"]:
+            mode = monitor["mode"]
+            commands.append(
+                f"output {identifier} enable "
+                f"mode {mode['width']}x{mode['height']}@{mode['refresh'] / 1000:g}Hz "
+                f"scale {monitor['scale']} transform normal "
+                f"position {monitor['x']} {monitor['y']}"
+            )
+        else:
+            commands.append(f"output {identifier} disable")
+    return commands
+
+
+def apply_layout(outputs, config_path, laptop_state="auto", dry_run=False):
+    settings = load_settings(config_path)
+    layout = plan_layout(outputs, settings, laptop_state)
+    commands = output_commands(layout)
+    if dry_run:
+        print("\n".join(commands))
+        return
+    run_commands(commands)
+    laptop_status = "enabled" if layout[-1]["enabled"] else "disabled"
+    print(f"Applied layout for {len(layout) - 1} external monitor(s); laptop {laptop_status}", flush=True)
+
+
+def watch_outputs(config_path):
+    # An initial tick arrives after subscription is established, avoiding a
+    # missed hotplug between the initial layout and subscribing for events.
+    subscription = subprocess.Popen(
+        ["swaymsg", "-m", "-r", "-t", "subscribe", '["output", "tick", "shutdown"]'],
+        stdout=subprocess.PIPE, text=True,
+    )
+    previous_identifiers = None
+    try:
+        for line in subscription.stdout:
+            event = json.loads(line)
+            if event.get("change") in ("exit", "restart"):
+                return
+            if "payload" in event and not event["first"]:
+                continue
+            outputs = sway_request("get_outputs")
+            if connected_identifiers(outputs) == previous_identifiers:
+                continue
+            # Docks can announce their monitors separately. Let that burst
+            # settle before enabling/disabling panels.
+            time.sleep(0.3)
+            outputs = sway_request("get_outputs")
+            previous_identifiers = connected_identifiers(outputs)
+            try:
+                apply_layout(outputs, config_path)
+            except (OSError, ValueError, KeyError, RuntimeError) as error:
+                print(f"Monitor layout failed: {error}", file=sys.stderr, flush=True)
+        raise RuntimeError(f"Sway event subscription ended (exit status {subscription.wait()})")
+    finally:
+        if subscription.poll() is None:
+            subscription.terminate()
+        subscription.wait()
+        subscription.stdout.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog=(
+            "Save each monitor's make/model/serial identity, scale, mode, and "
+            "external side (left/right) in monitors.json. Mode refresh is in "
+            "millihertz. Use --list when first registering work monitors. "
+            "Two external monitors disable the laptop by default; one external "
+            "sits above the laptop. Manual overrides last until the connected "
+            "monitors change. The watcher starts at Sway login; start "
+            "sway-output-watcher manually to begin in the current session."
+        ),
+    )
+    parser.add_argument("--config", type=Path,
+                        default=Path.home() / ".config/sway/monitors.json")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--laptop-on", action="store_true",
+                        help="enable the laptop below the external monitors")
+    action.add_argument("--laptop-off", action="store_true",
+                        help="disable the laptop while keeping external monitors")
+    action.add_argument("--list", action="store_true",
+                        help="print connected identities, modes, and scales without changes")
+    action.add_argument("--watch", action="store_true",
+                        help="apply automatic layouts on monitor connection changes")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="print proposed commands without applying them")
+    arguments = parser.parse_args()
+    if arguments.watch and arguments.dry_run:
+        parser.error("--watch cannot be combined with --dry-run")
+    if arguments.watch:
+        watch_outputs(arguments.config)
+        return
+    outputs = sway_request("get_outputs")
+    if arguments.list:
+        print(json.dumps([
+            {"identifier": monitor_identifier(output),
+             **{field: output.get(field) for field in
+                ("name", "active", "scale", "current_mode", "modes")}}
+            for output in desktop_outputs(outputs)
+        ], indent=4))
+        return
+    laptop_state = "on" if arguments.laptop_on else "off" if arguments.laptop_off else "auto"
+    apply_layout(outputs, arguments.config, laptop_state, arguments.dry_run)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except (OSError, ValueError, KeyError, RuntimeError) as error:
+        print(f"Monitor setup failed: {error}", file=sys.stderr)
+        sys.exit(1)
