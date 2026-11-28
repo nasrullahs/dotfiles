@@ -1,0 +1,75 @@
+* {
+    font-family: "DejaVu Sans Mono", "FontAwesome";
+    font-size: 9pt;
+    min-height: 0;
+}
+
+window#waybar {
+    background: #000000;
+    color: #a3a4a5;
+}
+
+#workspaces button {
+    padding: 1px 5px;
+    margin: 1px;
+    border: 1px solid #333333;
+    border-radius: 0;
+    background: #222222;
+    color: #888888;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+#workspaces button.visible {
+    color: #ffffff;
+}
+
+#workspaces button.focused {
+    border-color: #4c7899;
+    background: #285577;
+    color: #ffffff;
+}
+
+#workspaces button:hover {
+    background: #333333;
+    color: #ffffff;
+}
+
+#workspaces button.urgent,
+#mode {
+    background: #900000;
+    color: #ffffff;
+}
+
+#mode {
+    padding: 0 5px;
+}
+
+.modules-right {
+    margin-right: 7px;
+}
+
+#custom-separator {
+    color: #666666;
+}
+
+#temperature.critical,
+#network.disconnected {
+    color: #ff3300;
+}
+
+#battery.warning {
+    color: #ff9900;
+}
+
+#battery.critical {
+    background: #900000;
+    color: #ffffff;
+}
+
+#battery.charging,
+#battery.plugged,
+#battery.full {
+    background: transparent;
+    color: #999999;
+}

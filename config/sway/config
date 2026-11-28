@@ -30,7 +30,7 @@ input type:keyboard {
 # xset's X11 keyboard bell setting does not apply to Wayland applications.
 # exec xset b off
 
-exec nm-applet
+exec nm-applet --indicator
 exec blueman-applet
 
 # TODO: Configure Wayland idle blanking for the existing five-minute timeout.
@@ -170,13 +170,9 @@ mode "resize" {
 
 bindsym $mod+r mode "resize"
 
-# Swaybar can use the existing i3blocks configuration and scripts.
+# Waybar renders the D-Bus menus used by the tray applets.
 bar {
-    font pango:DejaVu Sans Mono 9
-    status_command i3blocks
-    # TODO: Choose which outputs should show the tray.
-    # Sway has no "primary" output. For now, use the default tray on all outputs.
-    # tray_output primary
+    swaybar_command waybar
 }
 
 focus_follows_mouse no
@@ -205,9 +201,10 @@ bindsym $mod+Shift+Right move workspace to output right
 # TODO: Configure a Wayland idle handler to lock after eight minutes.
 # exec --no-startup-id xautolock -time 8 -locker ~/.local/bin/screen-lock -corners ----
 
-bindsym XF86AudioMute exec amixer sset Master toggle && pkill -RTMIN+10 i3blocks
-bindsym XF86AudioRaiseVolume exec amixer sset Master 1%+ && pkill -RTMIN+10 i3blocks
-bindsym XF86AudioLowerVolume exec amixer sset Master 1%- && pkill -RTMIN+10 i3blocks
+# Waybar's pulseaudio module updates automatically when the volume changes.
+bindsym XF86AudioMute exec amixer sset Master toggle
+bindsym XF86AudioRaiseVolume exec amixer sset Master 1%+
+bindsym XF86AudioLowerVolume exec amixer sset Master 1%-
 
 bindsym XF86MonBrightnessUp exec brightnessctl s 1%+
 bindsym XF86MonBrightnessDown exec brightnessctl s 5%-
