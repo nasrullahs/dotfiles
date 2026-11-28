@@ -1,0 +1,232 @@
+# Sway config adapted from config/i3/config.
+# See man 5 sway, man 5 sway-input, and man 5 sway-output.
+# X11-only commands are commented out pending migration decisions.
+
+# Let D-Bus and systemd user services find the Sway session's displays.
+exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
+
+# TODO: Confirm these output names from i3 with swaymsg -t get_outputs.
+set $DISPLAY1 DP-2-2-1
+set $DISPLAY2 DP-1-1-1
+
+# TODO: Choose a Wayland replacement for Redshift's night color adjustment.
+# Redshift's X11 backend cannot change Sway's output colors.
+# exec redshift -l $(curl -s ipinfo.io/loc | tr ',' ':') -t 6500:5200
+
+# Uses the existing keymapper config and requires the keymapperd service.
+exec keymapper
+
+# Preserve the keyboard layout from /etc/default/keyboard and i3's repeat rate.
+# Sway configures keyboards directly instead of using setxkbmap and xset.
+input type:keyboard {
+    xkb_model pc105
+    xkb_layout us
+    xkb_variant dvorak
+    repeat_delay 270
+    repeat_rate 50
+}
+
+# TODO: Decide how to disable application bells under Wayland, if needed.
+# xset's X11 keyboard bell setting does not apply to Wayland applications.
+# exec xset b off
+
+exec nm-applet
+exec blueman-applet
+
+# TODO: Configure Wayland idle blanking for the existing five-minute timeout.
+# exec xset s 300 5
+
+set $mod Mod4
+
+# Font for window titles; the bar overrides the size below.
+font pango:DejaVu Sans Mono 8
+
+# Use Mouse+$mod to drag floating windows.
+floating_modifier $mod
+
+# Keep the existing terminal and browser launchers.
+bindsym $mod+Return exec i3-sensible-terminal
+bindsym $mod+c exec x-www-browser
+
+# Kill focused window.
+bindsym $mod+Shift+q kill
+
+# dmenu is an X11 application and requires Xwayland (enabled by default).
+bindsym $mod+space exec dmenu_run
+
+# Change focus.
+bindsym $mod+b focus left
+bindsym $mod+n focus down
+bindsym $mod+p focus up
+bindsym $mod+f focus right
+
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# Move focused window.
+bindsym $mod+Shift+b move left
+bindsym $mod+Shift+n move down
+bindsym $mod+Shift+p move up
+bindsym $mod+Shift+f move right
+
+# Split in horizontal or vertical orientation.
+bindsym $mod+h split h
+bindsym $mod+v split v
+
+# Enter fullscreen mode for the focused container.
+bindsym $mod+Alt+f fullscreen toggle
+
+# Change container layout (stacked, tabbed, toggle split).
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+
+# Toggle tiling / floating.
+bindsym $mod+Shift+o floating toggle
+
+# Change focus between tiling / floating windows.
+bindsym $mod+o focus mode_toggle
+
+# Focus the parent container.
+bindsym $mod+a focus parent
+
+set $workspace1 "1"
+set $workspace2 "2"
+set $workspace3 "3"
+set $workspace4 "4"
+set $workspace5 "5"
+set $workspace6 "6"
+set $workspace7 "7"
+set $workspace8 "8"
+set $workspace9 "9"
+set $workspace10 "10"
+
+workspace $workspace1 output $DISPLAY1
+workspace $workspace2 output $DISPLAY1
+workspace $workspace3 output $DISPLAY1
+workspace $workspace4 output $DISPLAY1
+workspace $workspace5 output $DISPLAY1
+workspace $workspace6 output $DISPLAY2
+workspace $workspace7 output $DISPLAY2
+workspace $workspace8 output $DISPLAY2
+workspace $workspace9 output $DISPLAY2
+workspace $workspace10 output $DISPLAY2
+workspace "Notes" output $DISPLAY2
+
+# Switch to workspace.
+bindsym $mod+1 workspace $workspace1
+bindsym $mod+2 workspace $workspace2
+bindsym $mod+3 workspace $workspace3
+bindsym $mod+4 workspace $workspace4
+bindsym $mod+5 workspace $workspace5
+bindsym $mod+6 workspace $workspace6
+bindsym $mod+7 workspace $workspace7
+bindsym $mod+8 workspace $workspace8
+bindsym $mod+9 workspace $workspace9
+bindsym $mod+0 workspace $workspace10
+
+# Move focused container to workspace.
+bindsym $mod+Shift+1 move container to workspace $workspace1
+bindsym $mod+Shift+2 move container to workspace $workspace2
+bindsym $mod+Shift+3 move container to workspace $workspace3
+bindsym $mod+Shift+4 move container to workspace $workspace4
+bindsym $mod+Shift+5 move container to workspace $workspace5
+bindsym $mod+Shift+6 move container to workspace $workspace6
+bindsym $mod+Shift+7 move container to workspace $workspace7
+bindsym $mod+Shift+8 move container to workspace $workspace8
+bindsym $mod+Shift+9 move container to workspace $workspace9
+bindsym $mod+Shift+0 move container to workspace $workspace10
+
+bindsym $mod+t workspace "Notes"
+bindsym $mod+Shift+t move container to workspace "Notes"
+
+# Reload the configuration file.
+bindsym $mod+Shift+c reload
+
+# TODO: Decide whether to leave Mod+Shift+r unbound or assign another action.
+# Sway has no equivalent to i3's in-place restart.
+# bindsym $mod+Shift+r restart
+
+# Exit Sway after confirmation.
+bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit Sway? This will end your Wayland session.' -B 'Yes, exit Sway' 'swaymsg exit'
+
+# Resize window (you can also use the mouse for that).
+mode "resize" {
+    bindsym b resize shrink width 2 px or 2 ppt
+    bindsym n resize grow height 2 px or 2 ppt
+    bindsym p resize shrink height 2 px or 2 ppt
+    bindsym f resize grow width 2 px or 2 ppt
+
+    bindsym Left resize shrink width 2 px or 2 ppt
+    bindsym Down resize grow height 2 px or 2 ppt
+    bindsym Up resize shrink height 2 px or 2 ppt
+    bindsym Right resize grow width 2 px or 2 ppt
+
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+
+bindsym $mod+r mode "resize"
+
+# Swaybar can use the existing i3blocks configuration and scripts.
+bar {
+    font pango:DejaVu Sans Mono 9
+    status_command i3blocks
+    # TODO: Choose which outputs should show the tray.
+    # Sway has no "primary" output. For now, use the default tray on all outputs.
+    # tray_output primary
+}
+
+focus_follows_mouse no
+mouse_warping none
+
+bindsym $mod+Shift+Left move workspace to output left
+bindsym $mod+Shift+Down move workspace to output down
+bindsym $mod+Shift+Up move workspace to output up
+bindsym $mod+Shift+Right move workspace to output right
+
+# TODO: Choose a Wayland locker and restore the lock and suspend shortcuts.
+# Ensure the session is locked before suspending.
+# screen-lock uses scrot, xrandr, and i3lock, which cannot lock a Sway session.
+# suspend also calls setup-multiple-monitors and screen-lock.
+# bindsym $mod+l exec "~/.local/bin/screen-lock"
+# bindsym shift+$mod+l exec "~/.local/bin/suspend"
+
+# TODO: Replace set-wallpaper's feh command while preserving random wallpapers.
+# exec --no-startup-id "~/.local/bin/set-wallpaper"
+
+# TODO: Configure Sway output layout, hotplug handling, and scaling.
+# xrandr-watcher calls setup-multiple-monitors, which also edits the i3 config.
+# Neither script should run in Sway.
+# exec --no-startup-id "~/.local/bin/xrandr-watcher"
+
+# TODO: Configure a Wayland idle handler to lock after eight minutes.
+# exec --no-startup-id xautolock -time 8 -locker ~/.local/bin/screen-lock -corners ----
+
+bindsym XF86AudioMute exec amixer sset Master toggle && pkill -RTMIN+10 i3blocks
+bindsym XF86AudioRaiseVolume exec amixer sset Master 1%+ && pkill -RTMIN+10 i3blocks
+bindsym XF86AudioLowerVolume exec amixer sset Master 1%- && pkill -RTMIN+10 i3blocks
+
+bindsym XF86MonBrightnessUp exec brightnessctl s 1%+
+bindsym XF86MonBrightnessDown exec brightnessctl s 5%-
+
+# TODO: Choose a Wayland region screenshot tool for the Print shortcut.
+# scrot cannot capture the Wayland desktop.
+# bindsym --release Print exec "scrot -s ~/Pictures/screenshot_%Y-%m-%d_%H-%M-%S.png"
+
+# TODO: Restore the display shortcuts using the chosen Sway monitor setup.
+# bindsym XF86Display exec xrandr --auto
+# bindsym F7 exec xrandr --auto
+# bindsym shift+XF86Display exec setup-multiple-monitors
+# bindsym shift+F7 exec setup-multiple-monitors
+
+# Scratchpad.
+bindsym $mod+Shift+asciitilde mark slack; move to scratchpad
+bindsym $mod+grave [con_mark="slack"] scratchpad show
+bindsym $mod+Shift+Escape mark slack; move to scratchpad
+bindsym $mod+Escape [con_mark="slack"] scratchpad show
+
+bindsym $mod+Shift+m mark music; move to scratchpad
+bindsym $mod+m [con_mark="music"] scratchpad show
