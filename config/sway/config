@@ -5,9 +5,8 @@
 # Let D-Bus and systemd user services find the Sway session's displays.
 exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
 
-# TODO: Confirm these output names from i3 with swaymsg -t get_outputs.
-set $DISPLAY1 DP-2-2-1
-set $DISPLAY2 DP-1-1-1
+# Generated from monitors.json by setup-sway-monitors --generate-config.
+include ~/.config/sway/generated-displays.conf
 
 # TODO: Choose a Wayland replacement for Redshift's night color adjustment.
 # Redshift's X11 backend cannot change Sway's output colors.

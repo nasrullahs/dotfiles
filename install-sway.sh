@@ -28,8 +28,10 @@ link_file() {
 chmod +x "$repository_directory/local/bin/setup-sway-monitors" \
     "$repository_directory/local/bin/sway-output-watcher"
 
-link_file config/sway/config "$HOME/.config/sway/config"
 link_file config/sway/monitors.json "$HOME/.config/sway/monitors.json"
+python3 "$repository_directory/local/bin/setup-sway-monitors" \
+    --config "$HOME/.config/sway/monitors.json" --generate-config
+link_file config/sway/config "$HOME/.config/sway/config"
 link_file config/waybar/config "$HOME/.config/waybar/config"
 link_file config/waybar/style.css "$HOME/.config/waybar/style.css"
 link_file local/bin/setup-sway-monitors "$HOME/.local/bin/setup-sway-monitors"
