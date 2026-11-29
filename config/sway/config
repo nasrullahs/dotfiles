@@ -1,6 +1,4 @@
-# Sway config adapted from config/i3/config.
 # See man 5 sway, man 5 sway-input, and man 5 sway-output.
-# X11-only commands are commented out pending migration decisions.
 
 # Let D-Bus and systemd user services find the Sway session's displays.
 exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
@@ -14,8 +12,7 @@ exec ~/.local/bin/start-night-light
 # Uses the existing keymapper config and requires the keymapperd service.
 exec keymapper
 
-# Preserve the keyboard layout from /etc/default/keyboard and i3's repeat rate.
-# Sway configures keyboards directly instead of using setxkbmap and xset.
+# Keyboard layout and repeat rate.
 input type:keyboard {
     xkb_model pc105
     xkb_layout us
@@ -35,8 +32,8 @@ font pango:DejaVu Sans Mono 8
 # Use Mouse+$mod to drag floating windows.
 floating_modifier $mod
 
-# Keep the existing terminal and browser launchers.
-bindsym $mod+Return exec i3-sensible-terminal
+# Terminal and browser launchers.
+bindsym $mod+Return exec gnome-terminal
 bindsym $mod+c exec x-www-browser
 
 # Kill focused window.
@@ -135,10 +132,6 @@ bindsym $mod+Shift+t move container to workspace "Notes"
 
 # Reload the configuration file.
 bindsym $mod+Shift+c reload
-
-# TODO: Decide whether to leave Mod+Shift+r unbound or assign another action.
-# Sway has no equivalent to i3's in-place restart.
-# bindsym $mod+Shift+r restart
 
 # Exit Sway after confirmation.
 bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit Sway? This will end your Wayland session.' -B 'Yes, exit Sway' 'swaymsg exit'

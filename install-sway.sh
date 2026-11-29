@@ -45,7 +45,4 @@ link_file local/bin/sway-screen-lock "$HOME/.local/bin/sway-screen-lock"
 link_file local/bin/sway-suspend "$HOME/.local/bin/sway-suspend"
 link_file local/bin/sway-set-wallpaper "$HOME/.local/bin/sway-set-wallpaper"
 
-printf '%s\n' 'Sway configuration and monitor commands are installed.' \
-    'Preview with: setup-sway-monitors --dry-run' \
-    'Start automatic layouts when ready with: sway-output-watcher' \
-    'The watcher also starts automatically at the next Sway login.'
+printf '%s\n' 'Sway configuration and scripts installed.'
