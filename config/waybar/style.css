@@ -53,6 +53,18 @@ window#waybar {
     color: #666666;
 }
 
+#memory.elevated {
+    color: #ccc600;
+}
+
+#memory.warning {
+    color: #ffae00;
+}
+
+#memory.critical {
+    color: #ff0000;
+}
+
 #temperature.critical,
 #network.disconnected {
     color: #ff3300;

@@ -9,7 +9,7 @@
         "custom/separator",
         "network",
         "custom/separator",
-        "custom/memory",
+        "memory",
         "custom/separator",
         "custom/load_average",
         "custom/separator",
@@ -43,10 +43,10 @@
         "format-disconnected": "📡 Disconnected",
         "tooltip-format": "{ifname}: {ipaddr}"
     },
-    "custom/memory": {
-        "exec": "$HOME/.local/bin/i3blocks/memory",
-        "format": "🐏 {}",
+    "memory": {
+        "format": "🐏 {used:.1f}G ({percentage}%)",
         "interval": 30,
+        "states": {"elevated": 65, "warning": 80, "critical": 90},
         "tooltip": false
     },
     "custom/load_average": {
