@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+umask 077
+script_path="$(realpath -- "${BASH_SOURCE[0]}")"
+lock_icon="${script_path%/*}/lock.png"
+screenshot_directory="$(mktemp -d "${XDG_RUNTIME_DIR:?}/sway-screen-lock.XXXXXX")"
+trap 'rm -rf -- "$screenshot_directory"' EXIT
+
+lock_arguments=(--daemonize --color 1e1e2e --scaling stretch)
+
+prepare_screenshots() {
+    local output_names output_name screenshot_file
+    output_names="$(swaymsg -t get_outputs -r | jq -er '[.[] | select(.active) | .name] | if length > 0 then .[] else error("No active outputs") end')" || return 1
+
+    while IFS= read -r output_name; do
+        screenshot_file="$screenshot_directory/$output_name.png"
+        grim -o "$output_name" -t ppm - |
+            convert - -scale 10% -scale 1000% \
+                "$lock_icon" -gravity center -composite "$screenshot_file" || return 1
+        lock_arguments+=(--image "$output_name:$screenshot_file")
+    done <<< "$output_names"
+}
+
+if ! prepare_screenshots; then
+    printf 'Could not prepare lock screenshots; locking with a solid background.\n' >&2
+    lock_arguments=(--daemonize --color 1e1e2e)
+fi
+
+# --daemonize returns only after locking, so swayidle -w can delay suspend.
+# swaylock has loaded the images by then; the EXIT trap removes them.
+swaylock "${lock_arguments[@]}"

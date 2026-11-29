@@ -177,12 +177,8 @@ bindsym $mod+Shift+Down move workspace to output down
 bindsym $mod+Shift+Up move workspace to output up
 bindsym $mod+Shift+Right move workspace to output right
 
-# TODO: Choose a Wayland locker and restore the lock and suspend shortcuts.
-# Ensure the session is locked before suspending.
-# screen-lock uses scrot, xrandr, and i3lock, which cannot lock a Sway session.
-# suspend also calls setup-multiple-monitors and screen-lock.
-# bindsym $mod+l exec "~/.local/bin/screen-lock"
-# bindsym shift+$mod+l exec "~/.local/bin/suspend"
+bindsym $mod+l exec ~/.local/bin/sway-screen-lock
+bindsym $mod+Shift+l exec ~/.local/bin/sway-suspend
 
 # TODO: Replace set-wallpaper's feh command while preserving random wallpapers.
 # exec --no-startup-id "~/.local/bin/set-wallpaper"
@@ -191,8 +187,10 @@ bindsym $mod+Shift+Right move workspace to output right
 # exec runs once at login, so reloading does not start duplicate watchers.
 exec ~/.local/bin/sway-output-watcher
 
-# TODO: Configure a Wayland idle handler to lock after eight minutes.
-# exec --no-startup-id xautolock -time 8 -locker ~/.local/bin/screen-lock -corners ----
+# screen lock
+exec swayidle -w timeout 480 '~/.local/bin/sway-screen-lock' \
+    before-sleep '~/.local/bin/sway-screen-lock' \
+    lock '~/.local/bin/sway-screen-lock'
 
 # Waybar's pulseaudio module updates automatically when the volume changes.
 bindsym XF86AudioMute exec amixer sset Master toggle
