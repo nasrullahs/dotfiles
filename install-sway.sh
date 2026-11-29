@@ -10,7 +10,7 @@ required_packages=(
     network-manager-gnome blueman alsa-utils brightnessctl pavucontrol
     fonts-font-awesome fonts-noto-color-emoji
     zsh git ripgrep tree htop colordiff emacs global debian-goodies
-    ipython3 python3-pip foliate
+    ipython3 python3-pip foliate needrestart
 )
 
 sudo apt-get update --error-on=any

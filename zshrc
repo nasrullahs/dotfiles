@@ -108,8 +108,8 @@ alias diff='colordiff'
 alias weather='curl "wttr.in?m" | less -S'
 alias idunno='echo "¯\_(ツ)_/¯" | pbcopy'
 
-alias pbcopy='xsel --clipboard --input'
-alias pbpaste='xsel --clipboard --output'
+alias pbcopy='wl-copy'
+alias pbpaste='wl-paste --no-newline'
 
 alias cds="cd ~/src/"
 
@@ -134,10 +134,8 @@ gdtheirs() {
 
 alias sag='sudo apt'
 alias sagi='sudo apt install'
-alias sagu='sudo apt update && sudo apt upgrade && sudo checkrestart'
+alias sagu='sudo apt update && sudo apt upgrade && sudo needrestart'
 alias sacs='sudo apt search'
-alias pbcopy'xclip -selection clipboard'
-alias pbpaste='xclip -selection clipboard -o'
 
 # Virtualenvwrapper settings:
 export WORKON_HOME=$HOME/.virtualenvs
