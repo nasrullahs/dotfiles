@@ -10,6 +10,9 @@ for required_command in python3 swaymsg sway waybar curl wlsunset swaylock swayi
     fi
 done
 
+# Required by the Waybar weather script.
+python3 -c 'import requests'
+
 link_file() {
     local source_file="$repository_directory/$1"
     local destination_file="$2"
@@ -30,7 +33,8 @@ chmod +x "$repository_directory/local/bin/setup-sway-monitors" \
     "$repository_directory/local/bin/start-night-light" \
     "$repository_directory/local/bin/sway-screen-lock" \
     "$repository_directory/local/bin/sway-suspend" \
-    "$repository_directory/local/bin/sway-set-wallpaper"
+    "$repository_directory/local/bin/sway-set-wallpaper" \
+    "$repository_directory/local/bin/waybar/weather"
 
 link_file config/sway/monitors.json "$HOME/.config/sway/monitors.json"
 python3 "$repository_directory/local/bin/setup-sway-monitors" \
@@ -44,5 +48,6 @@ link_file local/bin/start-night-light "$HOME/.local/bin/start-night-light"
 link_file local/bin/sway-screen-lock "$HOME/.local/bin/sway-screen-lock"
 link_file local/bin/sway-suspend "$HOME/.local/bin/sway-suspend"
 link_file local/bin/sway-set-wallpaper "$HOME/.local/bin/sway-set-wallpaper"
+link_file local/bin/waybar "$HOME/.local/bin/waybar"
 
 printf '%s\n' 'Sway configuration and scripts installed.'
