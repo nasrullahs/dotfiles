@@ -3,12 +3,18 @@ set -euo pipefail
 
 repository_directory="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-for required_command in python3 swaymsg sway waybar curl wlsunset swaylock swayidle grim grimshot convert jq swaybg; do
-    if ! command -v "$required_command" >/dev/null; then
-        printf 'Required command is missing: %s\n' "$required_command" >&2
-        exit 1
-    fi
-done
+required_packages=(
+    sway swayidle swaylock waybar wlsunset
+    grimshot imagemagick python3-requests curl
+    xwayland suckless-tools gnome-terminal
+    network-manager-gnome blueman alsa-utils brightnessctl pavucontrol
+    fonts-font-awesome fonts-noto-color-emoji
+    zsh git ripgrep tree htop colordiff emacs global debian-goodies
+    ipython3 python3-pip foliate
+)
+
+sudo apt-get update --error-on=any
+sudo apt-get install -y "${required_packages[@]}"
 
 # Required by the Waybar weather script.
 python3 -c 'import requests'
@@ -51,3 +57,15 @@ link_file local/bin/sway-set-wallpaper "$HOME/.local/bin/sway-set-wallpaper"
 link_file local/bin/waybar "$HOME/.local/bin/waybar"
 
 printf '%s\n' 'Sway configuration and scripts installed.'
+cat <<EOF
+
+Manual setup:
+  - Keymapper: install https://github.com/houmain/keymapper, enable/start
+    keymapperd, and link "$repository_directory/config/keymapper.conf"
+    to "$HOME/.config/keymapper.conf".
+  - Different monitors: update ~/.config/sway/monitors.json using the identities
+    from ~/.local/bin/setup-sway-monitors --list, then run
+    ~/.local/bin/setup-sway-monitors --generate-config and reload Sway.
+    Run ~/.local/bin/setup-sway-monitors to apply the layout.
+    The helper requires a laptop panel and saved left/right monitor entries.
+EOF
