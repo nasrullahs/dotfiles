@@ -3,7 +3,7 @@ set -euo pipefail
 
 repository_directory="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-for required_command in python3 swaymsg sway waybar curl wlsunset swaylock swayidle grim convert jq swaybg; do
+for required_command in python3 swaymsg sway waybar curl wlsunset swaylock swayidle grim grimshot convert jq swaybg; do
     if ! command -v "$required_command" >/dev/null; then
         printf 'Required command is missing: %s\n' "$required_command" >&2
         exit 1

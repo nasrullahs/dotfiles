@@ -199,9 +199,7 @@ bindsym XF86AudioLowerVolume exec amixer sset Master 1%-
 bindsym XF86MonBrightnessUp exec brightnessctl s 1%+
 bindsym XF86MonBrightnessDown exec brightnessctl s 5%-
 
-# TODO: Choose a Wayland region screenshot tool for the Print shortcut.
-# scrot cannot capture the Wayland desktop.
-# bindsym --release Print exec "scrot -s ~/Pictures/screenshot_%Y-%m-%d_%H-%M-%S.png"
+bindsym --release Print exec grimshot save area ~/Pictures/screenshot_$(date +%Y-%m-%d_%H-%M-%S).png
 
 # Reapply automatic monitor layout after changing monitors.json.
 bindsym XF86Display exec ~/.local/bin/setup-sway-monitors
