@@ -27,9 +27,6 @@ input type:keyboard {
 exec nm-applet --indicator
 exec blueman-applet
 
-# TODO: Configure Wayland idle blanking for the existing five-minute timeout.
-# exec xset s 300 5
-
 set $mod Mod4
 
 # Font for window titles; the bar overrides the size below.
@@ -186,8 +183,10 @@ exec_always ~/.local/bin/sway-set-wallpaper
 # exec runs once at login, so reloading does not start duplicate watchers.
 exec ~/.local/bin/sway-output-watcher
 
-# screen lock
+# Lock after eight minutes; turn displays off after ten minutes.
 exec swayidle -w timeout 480 '~/.local/bin/sway-screen-lock' \
+    timeout 600 'swaymsg "output * power off"' \
+        resume 'swaymsg "output * power on"' \
     before-sleep '~/.local/bin/sway-screen-lock' \
     lock '~/.local/bin/sway-screen-lock'
 
