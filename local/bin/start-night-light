@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+current_location=$(curl --fail --silent --show-error https://ipinfo.io/loc)
+
+exec wlsunset -l "${current_location%,*}" -L "${current_location#*,}" \
+    -T 6500 -t 5200

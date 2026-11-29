@@ -3,7 +3,7 @@ set -euo pipefail
 
 repository_directory="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-for required_command in python3 swaymsg sway waybar; do
+for required_command in python3 swaymsg sway waybar curl wlsunset; do
     if ! command -v "$required_command" >/dev/null; then
         printf 'Required command is missing: %s\n' "$required_command" >&2
         exit 1
@@ -26,7 +26,8 @@ link_file() {
 }
 
 chmod +x "$repository_directory/local/bin/setup-sway-monitors" \
-    "$repository_directory/local/bin/sway-output-watcher"
+    "$repository_directory/local/bin/sway-output-watcher" \
+    "$repository_directory/local/bin/start-night-light"
 
 link_file config/sway/monitors.json "$HOME/.config/sway/monitors.json"
 python3 "$repository_directory/local/bin/setup-sway-monitors" \
@@ -36,6 +37,7 @@ link_file config/waybar/config "$HOME/.config/waybar/config"
 link_file config/waybar/style.css "$HOME/.config/waybar/style.css"
 link_file local/bin/setup-sway-monitors "$HOME/.local/bin/setup-sway-monitors"
 link_file local/bin/sway-output-watcher "$HOME/.local/bin/sway-output-watcher"
+link_file local/bin/start-night-light "$HOME/.local/bin/start-night-light"
 
 printf '%s\n' 'Sway configuration and monitor commands are installed.' \
     'Preview with: setup-sway-monitors --dry-run' \

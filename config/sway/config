@@ -8,9 +8,8 @@ exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSO
 # Generated from monitors.json by setup-sway-monitors --generate-config.
 include ~/.config/sway/generated-displays.conf
 
-# TODO: Choose a Wayland replacement for Redshift's night color adjustment.
-# Redshift's X11 backend cannot change Sway's output colors.
-# exec redshift -l $(curl -s ipinfo.io/loc | tr ',' ':') -t 6500:5200
+# Look up the current IP location when Sway starts for day/night colors.
+exec ~/.local/bin/start-night-light
 
 # Uses the existing keymapper config and requires the keymapperd service.
 exec keymapper
@@ -24,10 +23,6 @@ input type:keyboard {
     repeat_delay 270
     repeat_rate 50
 }
-
-# TODO: Decide how to disable application bells under Wayland, if needed.
-# xset's X11 keyboard bell setting does not apply to Wayland applications.
-# exec xset b off
 
 exec nm-applet --indicator
 exec blueman-applet
