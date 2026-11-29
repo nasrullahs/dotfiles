@@ -42,7 +42,10 @@ chmod +x "$repository_directory/local/bin/setup-sway-monitors" \
     "$repository_directory/local/bin/sway-set-wallpaper" \
     "$repository_directory/local/bin/waybar/weather"
 
-link_file config/sway/monitors.json "$HOME/.config/sway/monitors.json"
+mkdir -p -- "$HOME/.config/sway"
+if [[ ! -e "$HOME/.config/sway/monitors.json" && ! -L "$HOME/.config/sway/monitors.json" ]]; then
+    cp -- "$repository_directory/config/sway/monitors.example.json" "$HOME/.config/sway/monitors.json"
+fi
 python3 "$repository_directory/local/bin/setup-sway-monitors" \
     --config "$HOME/.config/sway/monitors.json" --generate-config
 link_file config/sway/config "$HOME/.config/sway/config"

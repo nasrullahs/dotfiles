@@ -216,16 +216,23 @@ def watch_outputs(config_path):
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
-            "Save each monitor's make/model/serial identity, scale, mode, and "
-            "external side (left/right) in monitors.json. Mode refresh is in "
-            "millihertz. Use --list when first registering work monitors. "
-            "Two external monitors disable the laptop by default; one external "
-            "sits above the laptop. Manual overrides last until the connected "
-            "monitors change. The watcher starts at Sway login; start "
-            "sway-output-watcher manually to begin in the current session. "
-            "After changing monitor identities or sides, run --generate-config "
-            "and reload Sway to update workspace output defaults."
+            "Run without options to apply the saved monitor layout.\n"
+            "\n"
+            "Adding a monitor:\n"
+            "  1. Connect it and run --list inside Sway.\n"
+            "  2. Add its identity, scale, and mode to ~/.config/sway/monitors.json.\n"
+            "     Set side to left or right for external monitors.\n"
+            "     Refresh is in millihertz (60000 = 60 Hz).\n"
+            "  3. Run --generate-config, reload Sway, then run this script again\n"
+            "     without options to apply the layout.\n"
+            "\n"
+            "Automatic layout:\n"
+            "  One external monitor: above the laptop.\n"
+            "  Two external monitors: side by side, with the laptop disabled.\n"
+            "  --laptop-on/off lasts until a monitor is connected or disconnected\n"
+            "  while the watcher is running."
         ),
     )
     parser.add_argument("--config", type=Path,
