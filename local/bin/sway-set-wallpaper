@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+shopt -s nullglob nocaseglob
+wallpaper_files=()
+for wallpaper_file in "$HOME"/Pictures/wallpapers/*.{png,jpg,jpeg}; do
+    if [[ -f "$wallpaper_file" ]]; then
+        wallpaper_files+=("$wallpaper_file")
+    fi
+done
+if (( ${#wallpaper_files[@]} == 0 )); then
+    printf 'No PNG or JPEG wallpapers found in ~/Pictures/wallpapers\n' >&2
+    exit 1
+fi
+
+output_names="$(swaymsg -t get_outputs -r | jq -er '[.[] | select(.active) | .name] | if length > 0 then .[] else error("No active outputs") end')"
+while IFS= read -r output_name; do
+    IFS= read -r -d '' wallpaper_file < <(printf '%s\0' "${wallpaper_files[@]}" | shuf -z -n 1)
+    wallpaper_path="$(printf '%s' "$wallpaper_file" | jq -Rs .)"
+    swaymsg "output \"$output_name\" bg $wallpaper_path fill"
+done <<< "$output_names"

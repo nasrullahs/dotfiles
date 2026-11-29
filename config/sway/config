@@ -180,8 +180,7 @@ bindsym $mod+Shift+Right move workspace to output right
 bindsym $mod+l exec ~/.local/bin/sway-screen-lock
 bindsym $mod+Shift+l exec ~/.local/bin/sway-suspend
 
-# TODO: Replace set-wallpaper's feh command while preserving random wallpapers.
-# exec --no-startup-id "~/.local/bin/set-wallpaper"
+exec_always ~/.local/bin/sway-set-wallpaper
 
 # Apply saved monitor scales and rearrange displays on hotplug.
 # exec runs once at login, so reloading does not start duplicate watchers.

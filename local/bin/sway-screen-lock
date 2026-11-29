@@ -30,3 +30,9 @@ fi
 # --daemonize returns only after locking, so swayidle -w can delay suspend.
 # swaylock has loaded the images by then; the EXIT trap removes them.
 swaylock "${lock_arguments[@]}"
+
+# Refresh the desktop after capturing and locking, ready for the next unlock.
+# A wallpaper failure must not prevent sway-suspend from suspending safely.
+if ! "$HOME/.local/bin/sway-set-wallpaper"; then
+    printf 'Screen is locked, but refreshing the wallpapers failed.\n' >&2
+fi
