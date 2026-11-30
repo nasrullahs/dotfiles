@@ -59,7 +59,7 @@ def load_settings(config_path):
             or scale <= 0
         ):
             raise ValueError(f"Invalid scale for {identifier}: {scale}")
-        for field in ("width", "height", "refresh"):
+        for field in ("width", "height"):
             value = monitor["mode"][field]
             if type(value) is not int or value <= 0:
                 raise ValueError(f"Invalid mode {field} for {identifier}")
@@ -107,7 +107,7 @@ def plan_layout(outputs, settings, laptop_state="auto"):
         monitor = settings["monitors"][identifier]
         mode_available = any(
             all(mode[field] == monitor["mode"][field]
-                for field in ("width", "height", "refresh"))
+                for field in ("width", "height"))
             for mode in output["modes"]
         )
         if not mode_available:
@@ -157,7 +157,7 @@ def output_commands(layout):
             mode = monitor["mode"]
             commands.append(
                 f"output {identifier} enable "
-                f"mode {mode['width']}x{mode['height']}@{mode['refresh'] / 1000:g}Hz "
+                f"mode {mode['width']}x{mode['height']} "
                 f"scale {monitor['scale']} transform normal "
                 f"position {monitor['x']} {monitor['y']}"
             )
@@ -224,7 +224,7 @@ def main():
             "  1. Connect it and run --list inside Sway.\n"
             "  2. Add its identity, scale, and mode to ~/.config/sway/monitors.json.\n"
             "     Set side to left or right for external monitors.\n"
-            "     Refresh is in millihertz (60000 = 60 Hz).\n"
+            "     Set mode width and height; Sway selects the refresh rate.\n"
             "  3. Run --generate-config, reload Sway, then run this script again\n"
             "     without options to apply the layout.\n"
             "\n"

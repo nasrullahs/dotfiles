@@ -3,17 +3,17 @@
     "monitors": {
         "Laptop Manufacturer Panel Model Serial": {
             "scale": 1,
-            "mode": {"width": 1920, "height": 1200, "refresh": 60000}
+            "mode": {"width": 1920, "height": 1200}
         },
         "Monitor Manufacturer Left Model Serial": {
             "side": "left",
             "scale": 1.5,
-            "mode": {"width": 3840, "height": 2160, "refresh": 60000}
+            "mode": {"width": 3840, "height": 2160}
         },
         "Monitor Manufacturer Right Model Serial": {
             "side": "right",
             "scale": 1.5,
-            "mode": {"width": 3840, "height": 2160, "refresh": 60000}
+            "mode": {"width": 3840, "height": 2160}
         }
     }
 }
