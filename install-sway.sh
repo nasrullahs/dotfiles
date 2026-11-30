@@ -68,7 +68,7 @@ Manual setup:
     to "$HOME/.config/keymapper.conf".
   - Different monitors: update ~/.config/sway/monitors.json using the identities
     from ~/.local/bin/setup-sway-monitors --list, then run
-    ~/.local/bin/setup-sway-monitors --generate-config and reload Sway.
-    Run ~/.local/bin/setup-sway-monitors to apply the layout.
+    ~/.local/bin/setup-sway-monitors to regenerate the display configuration,
+    reload Sway, and apply the layout.
     The helper requires a laptop panel and saved left/right monitor entries.
 EOF

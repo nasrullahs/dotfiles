@@ -218,15 +218,15 @@ def main():
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
-            "Run without options to apply the saved monitor layout.\n"
+            "Run without options to regenerate the display configuration, reload Sway,\n"
+            "and apply the saved monitor layout.\n"
             "\n"
             "Adding a monitor:\n"
             "  1. Connect it and run --list inside Sway.\n"
             "  2. Add its identity, scale, and mode to ~/.config/sway/monitors.json.\n"
             "     Set side to left or right for external monitors.\n"
             "     Set mode width and height; Sway selects the refresh rate.\n"
-            "  3. Run --generate-config, reload Sway, then run this script again\n"
-            "     without options to apply the layout.\n"
+            "  3. Run this script without options to apply the changes.\n"
             "\n"
             "Automatic layout:\n"
             "  One external monitor: above the laptop.\n"
@@ -253,15 +253,24 @@ def main():
     arguments = parser.parse_args()
     if arguments.watch and arguments.dry_run:
         parser.error("--watch cannot be combined with --dry-run")
-    if arguments.generate_config:
+    reload_configuration = not any((
+        arguments.generate_config, arguments.watch, arguments.list,
+        arguments.laptop_on, arguments.laptop_off,
+    ))
+    if arguments.generate_config or reload_configuration:
         contents = display_config(load_settings(arguments.config))
         if arguments.dry_run:
             print(contents, end="")
         else:
             generated_path = arguments.config.parent / "generated-displays.conf"
             generated_path.write_text(contents, encoding="utf-8")
-            print(f"Wrote {generated_path}; reload Sway to use the updated defaults.")
-        return
+            print(f"Wrote {generated_path}")
+        if arguments.generate_config:
+            return
+        if arguments.dry_run:
+            print("# Reload Sway before applying the layout")
+        else:
+            run_commands(["reload"])
     if arguments.watch:
         watch_outputs(arguments.config)
         return
