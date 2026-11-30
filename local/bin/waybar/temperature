@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+
+import html
+import json
+from pathlib import Path
+import sys
+
+
+def read_temperature(sensor_path):
+    return int(sensor_path.read_text().strip()) / 1000
+
+
+def temperature_tooltip():
+    sensor_groups = []
+    for device_directory in sorted(Path("/sys/class/hwmon").glob("hwmon*")):
+        sensor_paths = sorted(
+            device_directory.glob("temp*_input"),
+            key=lambda path: int(path.stem[4:-6]),
+        )
+        if not sensor_paths:
+            continue
+
+        device_name = device_directory.joinpath("name").read_text().strip()
+        sensor_lines = [f"<b>{html.escape(device_name)}</b>"]
+        for sensor_path in sensor_paths:
+            sensor_name = sensor_path.stem.removesuffix("_input")
+            label_path = device_directory / f"{sensor_name}_label"
+            sensor_label = (
+                label_path.read_text().strip() if label_path.exists() else sensor_name
+            )
+            try:
+                temperature_celsius = read_temperature(sensor_path)
+                sensor_value = f"{temperature_celsius:.1f}°C"
+            except (OSError, ValueError) as error:
+                sensor_value = f"Unavailable ({error})"
+
+            sensor_lines.append(f"{html.escape(sensor_label)}: {html.escape(sensor_value)}")
+
+        sensor_groups.append("\n".join(sensor_lines))
+
+    return "\n\n".join(sensor_groups)
+
+
+def main():
+    try:
+        package_sensor_paths = list(
+            Path("/sys/devices/platform/coretemp.0/hwmon").glob("hwmon*/temp1_input")
+        )
+        if len(package_sensor_paths) != 1:
+            raise RuntimeError("Expected exactly one CPU package temperature sensor")
+
+        package_temperature_celsius = read_temperature(package_sensor_paths[0])
+        critical_temperature_celsius = 70
+        result = {
+            "text": f"{int(package_temperature_celsius)}°C",
+            "tooltip": temperature_tooltip(),
+            "class": "critical" if package_temperature_celsius >= critical_temperature_celsius else "",
+        }
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f"Waybar temperature: {error}", file=sys.stderr)
+        result = {
+            "text": "Error",
+            "tooltip": html.escape(f"Temperature read failed: {error}"),
+            "class": "critical",
+        }
+
+    print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    main()

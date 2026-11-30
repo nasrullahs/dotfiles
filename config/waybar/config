@@ -13,7 +13,7 @@
         "custom/separator",
         "custom/load_average",
         "custom/separator",
-        "temperature",
+        "custom/temperature",
         "custom/separator",
         "battery",
         "custom/separator",
@@ -55,13 +55,11 @@
         "interval": 10,
         "tooltip": false
     },
-    "temperature": {
-        "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
-        "input-filename": "temp1_input",
-        "format": "🌡️ {temperatureC}°C",
-        "critical-threshold": 70,
-        "interval": 5,
-        "tooltip-format": "CPU package: {temperatureC}°C"
+    "custom/temperature": {
+        "exec": "python3 $HOME/.local/bin/waybar/temperature",
+        "return-type": "json",
+        "format": "🌡️ {}",
+        "interval": 5
     },
     "battery": {
         "interval": 30,
@@ -82,7 +80,7 @@
         "on-click-right": "amixer sset Master toggle"
     },
     "clock": {
-        "format": "{:%a %b %d %Y %H:%M}",
+        "format": "{:%a %b %d %H:%M}",
         "interval": 5
     },
     "tray": {
