@@ -3,7 +3,7 @@
 # Let D-Bus and systemd user services find the Sway session's displays.
 exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
 
-# Generated from monitors.json by setup-sway-monitors --generate-config.
+# Workspace monitor assignments and the last layout saved by setup-sway-monitors.
 include ~/.config/sway/generated-displays.conf
 
 # Look up the current IP location when Sway starts for day/night colors.
