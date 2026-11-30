@@ -209,3 +209,6 @@ bindsym $mod+Escape [con_mark="slack"] scratchpad show
 
 bindsym $mod+Shift+m mark music; move to scratchpad
 bindsym $mod+m [con_mark="music"] scratchpad show
+
+# Machine-local settings
+include ~/.config/sway/config-local.conf

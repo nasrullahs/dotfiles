@@ -43,6 +43,29 @@ chmod +x "$repository_directory/local/bin/setup-sway-monitors" \
     "$repository_directory/local/bin/waybar/weather"
 
 mkdir -p -- "$HOME/.config/sway"
+
+# local settings
+if [[ ! -e "$HOME/.gitconfig-local" && ! -L "$HOME/.gitconfig-local" ]]; then
+    cat > "$HOME/.gitconfig-local" <<'EOF'
+# [user]
+#     name = Your Name
+#     email = you@example.com
+EOF
+fi
+
+if [[ ! -e "$HOME/.zsh_local.zsh" && ! -L "$HOME/.zsh_local.zsh" ]]; then
+    cat > "$HOME/.zsh_local.zsh" <<'EOF'
+# alias cdp='cd ~/src/my-project/'
+EOF
+fi
+
+if [[ ! -e "$HOME/.config/sway/config-local.conf" && ! -L "$HOME/.config/sway/config-local.conf" ]]; then
+    cat > "$HOME/.config/sway/config-local.conf" <<'EOF'
+# Machine-local settings, included at the end of the shared Sway config.
+# exec slack
+EOF
+fi
+
 if [[ ! -e "$HOME/.config/sway/monitors.json" && ! -L "$HOME/.config/sway/monitors.json" ]]; then
     cp -- "$repository_directory/config/sway/monitors.example.json" "$HOME/.config/sway/monitors.json"
 fi
