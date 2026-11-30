@@ -34,6 +34,8 @@ set $mod Mod4
 # Font for window titles; the bar overrides the size below.
 font pango:DejaVu Sans Mono 8
 
+seat seat0 xcursor_theme Adwaita 24
+
 # Use Mouse+$mod to drag floating windows.
 floating_modifier $mod
 

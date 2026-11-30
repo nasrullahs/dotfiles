@@ -20,7 +20,6 @@
         "pulseaudio",
         "custom/separator",
         "clock",
-        "custom/separator",
         "tray"
     ],
     "sway/workspaces": {
