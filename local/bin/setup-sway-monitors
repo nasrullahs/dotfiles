@@ -83,7 +83,8 @@ def display_config(settings):
     return "\n".join(lines) + "\n"
 
 
-def plan_layout(outputs, settings, laptop_state="auto"):
+def plan_layout(outputs, settings, laptop_state="auto",
+                laptop_position="below-centered"):
     connected = desktop_outputs(outputs)
     identifiers = connected_identifiers(connected)
     if len(identifiers) != len(connected):
@@ -135,15 +136,34 @@ def plan_layout(outputs, settings, laptop_state="auto"):
         external.sort(key=lambda monitor: settings["monitors"][monitor["identifier"]]["side"])
         external[1]["x"] = external[0]["width"]
         laptop["enabled"] = laptop_state == "on"
-        laptop["x"] = (sum(monitor["width"] for monitor in external) - laptop["width"]) // 2
-        laptop["y"] = max(monitor["height"] for monitor in external)
     elif len(external) == 1:
         laptop["enabled"] = laptop_state != "off"
-        if laptop["enabled"]:
-            combined_width = max(laptop["width"], external[0]["width"])
-            external[0]["x"] = (combined_width - external[0]["width"]) // 2
-            laptop["x"] = (combined_width - laptop["width"]) // 2
-            laptop["y"] = external[0]["height"]
+
+    if external and laptop["enabled"]:
+        external_width = sum(monitor["width"] for monitor in external)
+        if laptop_position == "right-most":
+            laptop["x"] = external_width
+        elif laptop_position == "left-most":
+            for monitor in external:
+                monitor["x"] += laptop["width"]
+        else:
+            laptop["y"] = max(monitor["height"] for monitor in external)
+            if laptop_position == "below-right":
+                laptop["x"] = external_width - laptop["width"]
+            elif laptop_position == "below-left":
+                laptop["x"] = 0
+            elif laptop_position == "below-centered":
+                combined_width = max(external_width, laptop["width"])
+                for monitor in external:
+                    monitor["x"] += (combined_width - external_width) // 2
+                laptop["x"] = (combined_width - laptop["width"]) // 2
+            else:
+                raise ValueError(f"Unknown laptop position: {laptop_position}")
+
+            if laptop["x"] < 0:
+                for monitor in external:
+                    monitor["x"] -= laptop["x"]
+                laptop["x"] = 0
 
     # Enable external outputs before disabling the laptop.
     return external + [laptop]
@@ -167,9 +187,9 @@ def output_commands(layout):
 
 
 def apply_layout(outputs, config_path, laptop_state="auto", dry_run=False,
-                 reload_configuration=False):
+                 reload_configuration=False, laptop_position="below-centered"):
     settings = load_settings(config_path)
-    layout = plan_layout(outputs, settings, laptop_state)
+    layout = plan_layout(outputs, settings, laptop_state, laptop_position)
     commands = output_commands(layout)
     contents = display_config(settings) + "\n".join(commands) + "\n"
     if dry_run:
@@ -237,6 +257,10 @@ def main():
             "Automatic layout:\n"
             "  One external monitor: above the laptop.\n"
             "  Two external monitors: side by side, with the laptop disabled.\n"
+            "  --laptop-on POSITION aligns the laptop with the external monitor row:\n"
+            "    right-most/left-most: beside the row, aligned at the top.\n"
+            "    below-right/below-left/below-centered: below the tallest external\n"
+            "    monitor, aligned with the row's right edge, left edge, or center.\n"
             "  --laptop-on/off lasts until a monitor is connected or disconnected\n"
             "  while the watcher is running."
         ),
@@ -244,8 +268,10 @@ def main():
     parser.add_argument("--config", type=Path,
                         default=Path.home() / ".config/sway/monitors.json")
     action = parser.add_mutually_exclusive_group()
-    action.add_argument("--laptop-on", action="store_true",
-                        help="enable the laptop below the external monitors")
+    action.add_argument("--laptop-on",
+                        choices=("right-most", "left-most", "below-right",
+                                 "below-left", "below-centered"),
+                        help="enable the laptop at the specified position")
     action.add_argument("--laptop-off", action="store_true",
                         help="disable the laptop while keeping external monitors")
     action.add_argument("--list", action="store_true",
@@ -286,7 +312,8 @@ def main():
         return
     laptop_state = "on" if arguments.laptop_on else "off" if arguments.laptop_off else "auto"
     apply_layout(outputs, arguments.config, laptop_state, arguments.dry_run,
-                 reload_configuration=reload_configuration)
+                 reload_configuration=reload_configuration,
+                 laptop_position=arguments.laptop_on or "below-centered")
 
 
 if __name__ == "__main__":
