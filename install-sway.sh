@@ -16,6 +16,10 @@ required_packages=(
 sudo apt-get update --error-on=any
 sudo apt-get install -y "${required_packages[@]}"
 
+# Allow brightness adjustments without sudo.
+sudo usermod -aG video "$USER"
+sudo chmod +s "$(command -v brightnessctl)"
+
 # Required by the Waybar weather script.
 python3 -c 'import requests'
 
@@ -27,8 +31,15 @@ link_file() {
         return
     fi
     if [[ -e "$destination_file" || -L "$destination_file" ]]; then
-        printf 'Refusing to replace existing file: %s\n' "$destination_file" >&2
-        exit 1
+        if [[ "${3:-}" != "backup" ]]; then
+            printf 'Refusing to replace existing file: %s\n' "$destination_file" >&2
+            exit 1
+        fi
+        if [[ -e "$destination_file.bak" || -L "$destination_file.bak" ]]; then
+            printf 'Refusing to overwrite existing backup: %s\n' "$destination_file.bak" >&2
+            exit 1
+        fi
+        mv -- "$destination_file" "$destination_file.bak"
     fi
     mkdir -p -- "$(dirname -- "$destination_file")"
     ln -s -- "$source_file" "$destination_file"
@@ -82,14 +93,21 @@ link_file local/bin/sway-screen-lock "$HOME/.local/bin/sway-screen-lock"
 link_file local/bin/sway-suspend "$HOME/.local/bin/sway-suspend"
 link_file local/bin/sway-set-wallpaper "$HOME/.local/bin/sway-set-wallpaper"
 link_file local/bin/waybar "$HOME/.local/bin/waybar"
+link_file zshrc "$HOME/.zshrc" backup
+link_file emacs "$HOME/.emacs" backup
+link_file gitconfig "$HOME/.gitconfig" backup
+link_file gitignore_global "$HOME/.gitignore_global" backup
+link_file local/bin/make-backup "$HOME/.local/bin/make-backup"
+link_file local/bin/gup "$HOME/.local/bin/gup"
+link_file local/bin/org2markdown "$HOME/.local/bin/org2markdown"
+link_file config/keymapper.conf "$HOME/.config/keymapper.conf"
 
 printf '%s\n' 'Sway configuration and scripts installed.'
 cat <<EOF
 
 Manual setup:
   - Keymapper: install https://github.com/houmain/keymapper, enable/start
-    keymapperd, and link "$repository_directory/config/keymapper.conf"
-    to "$HOME/.config/keymapper.conf".
+    keymapperd.
   - Different monitors: update ~/.config/sway/monitors.json using the identities
     from ~/.local/bin/setup-sway-monitors --list, then run
     ~/.local/bin/setup-sway-monitors to regenerate the display configuration,

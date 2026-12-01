@@ -6,7 +6,7 @@ to rich text -- it does NOT honour wiki markup, and pasting HTML just drops in
 literal tags. The Markdown conversion is only offered when the clipboard holds
 plain text, so copy this output as plain text (NOT text/html):
 
-    org2markdown < notes.org | xclip -selection clipboard
+    org2markdown < notes.org | pbcopy
 
 Then in the Confluence page: paste without formatting (Ctrl+Shift+V) and choose
 "Use Markdown" from the paste-options popup. (Plain Ctrl+V then "Use Markdown"
