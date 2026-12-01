@@ -23,6 +23,7 @@ input type:keyboard {
 
 input type:touchpad {
    natural_scroll enabled
+   click_method clickfinger
 }
 
 exec nm-applet --indicator
