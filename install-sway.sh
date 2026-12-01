@@ -72,6 +72,7 @@ fi
 python3 "$repository_directory/local/bin/setup-sway-monitors" \
     --config "$HOME/.config/sway/monitors.json" --generate-config
 link_file config/sway/config "$HOME/.config/sway/config"
+link_file config/environment.d/999-local-bin.conf "$HOME/.config/environment.d/999-local-bin.conf"
 link_file config/waybar/config "$HOME/.config/waybar/config"
 link_file config/waybar/style.css "$HOME/.config/waybar/style.css"
 link_file local/bin/setup-sway-monitors "$HOME/.local/bin/setup-sway-monitors"
