@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 script_path="$(realpath -- "${BASH_SOURCE[0]}")"
 lock_icon="${script_path%/*}/lock.png"
-screenshot_directory="$(mktemp -d "${XDG_RUNTIME_DIR:?}/sway-screen-lock.XXXXXX")"
+screenshot_directory="$(mktemp -d "${XDG_RUNTIME_DIR:?}/screen-lock.XXXXXX")"
 trap 'rm -rf -- "$screenshot_directory"' EXIT
 
 lock_arguments=(--daemonize --color 1e1e2e --scaling stretch)
@@ -32,7 +32,7 @@ fi
 swaylock "${lock_arguments[@]}"
 
 # Refresh the desktop after capturing and locking, ready for the next unlock.
-# A wallpaper failure must not prevent sway-suspend from suspending safely.
-if ! "$HOME/.local/bin/sway-set-wallpaper"; then
+# A wallpaper failure must not prevent suspend from suspending safely.
+if ! "$HOME/.local/bin/set-wallpaper"; then
     printf 'Screen is locked, but refreshing the wallpapers failed.\n' >&2
 fi

@@ -3,7 +3,7 @@
 # Let D-Bus and systemd user services find the Sway session's displays.
 exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
 
-# Workspace monitor assignments and the last layout saved by setup-sway-monitors.
+# Workspace monitor assignments and the last layout saved by setup-monitors.
 include ~/.config/sway/generated-displays.conf
 
 # Look up the current IP location when Sway starts for day/night colors.
@@ -174,21 +174,21 @@ bindsym $mod+Shift+Down move workspace to output down
 bindsym $mod+Shift+Up move workspace to output up
 bindsym $mod+Shift+Right move workspace to output right
 
-bindsym $mod+l exec ~/.local/bin/sway-screen-lock
-bindsym $mod+Shift+l exec ~/.local/bin/sway-suspend
+bindsym $mod+l exec ~/.local/bin/screen-lock
+bindsym $mod+Shift+l exec ~/.local/bin/suspend
 
-exec_always ~/.local/bin/sway-set-wallpaper
+exec_always ~/.local/bin/set-wallpaper
 
 # Apply saved monitor scales and rearrange displays on hotplug.
 # exec runs once at login, so reloading does not start duplicate watchers.
-exec ~/.local/bin/sway-output-watcher
+exec ~/.local/bin/setup-monitors --watch
 
 # Lock after eight minutes; turn displays off after ten minutes.
-exec swayidle -w timeout 480 '~/.local/bin/sway-screen-lock' \
+exec swayidle -w timeout 480 '~/.local/bin/screen-lock' \
     timeout 600 'swaymsg "output * power off"' \
         resume 'swaymsg "output * power on"' \
-    before-sleep '~/.local/bin/sway-screen-lock' \
-    lock '~/.local/bin/sway-screen-lock'
+    before-sleep '~/.local/bin/screen-lock' \
+    lock '~/.local/bin/screen-lock'
 
 # Waybar's pulseaudio module updates automatically when the volume changes.
 bindsym XF86AudioMute exec amixer sset Master toggle
@@ -201,8 +201,8 @@ bindsym XF86MonBrightnessDown exec brightnessctl s 5%-
 bindsym --release Print exec grimshot save area ~/Pictures/screenshot_$(date +%Y-%m-%d_%H-%M-%S).png
 
 # Reapply automatic monitor layout after changing monitors.json.
-bindsym XF86Display exec ~/.local/bin/setup-sway-monitors
-bindsym F7 exec ~/.local/bin/setup-sway-monitors
+bindsym XF86Display exec ~/.local/bin/setup-monitors
+bindsym F7 exec ~/.local/bin/setup-monitors
 
 # Scratchpad.
 bindsym $mod+Shift+asciitilde mark slack; move to scratchpad

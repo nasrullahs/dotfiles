@@ -2,5 +2,5 @@
 set -euo pipefail
 
 # The lock command returns successfully only after the screen is locked.
-"$HOME/.local/bin/sway-screen-lock"
+"$HOME/.local/bin/screen-lock"
 systemctl suspend

@@ -45,12 +45,11 @@ link_file() {
     ln -s -- "$source_file" "$destination_file"
 }
 
-chmod +x "$repository_directory/local/bin/setup-sway-monitors" \
-    "$repository_directory/local/bin/sway-output-watcher" \
+chmod +x "$repository_directory/local/bin/setup-monitors" \
     "$repository_directory/local/bin/start-night-light" \
-    "$repository_directory/local/bin/sway-screen-lock" \
-    "$repository_directory/local/bin/sway-suspend" \
-    "$repository_directory/local/bin/sway-set-wallpaper" \
+    "$repository_directory/local/bin/screen-lock" \
+    "$repository_directory/local/bin/suspend" \
+    "$repository_directory/local/bin/set-wallpaper" \
     "$repository_directory/local/bin/waybar/weather"
 
 mkdir -p -- "$HOME/.config/sway"
@@ -80,18 +79,17 @@ fi
 if [[ ! -e "$HOME/.config/sway/monitors.json" && ! -L "$HOME/.config/sway/monitors.json" ]]; then
     cp -- "$repository_directory/config/sway/monitors.example.json" "$HOME/.config/sway/monitors.json"
 fi
-python3 "$repository_directory/local/bin/setup-sway-monitors" \
+python3 "$repository_directory/local/bin/setup-monitors" \
     --config "$HOME/.config/sway/monitors.json" --generate-config
 link_file config/sway/config "$HOME/.config/sway/config"
 link_file config/environment.d/999-local-bin.conf "$HOME/.config/environment.d/999-local-bin.conf"
 link_file config/waybar/config "$HOME/.config/waybar/config"
 link_file config/waybar/style.css "$HOME/.config/waybar/style.css"
-link_file local/bin/setup-sway-monitors "$HOME/.local/bin/setup-sway-monitors"
-link_file local/bin/sway-output-watcher "$HOME/.local/bin/sway-output-watcher"
+link_file local/bin/setup-monitors "$HOME/.local/bin/setup-monitors"
 link_file local/bin/start-night-light "$HOME/.local/bin/start-night-light"
-link_file local/bin/sway-screen-lock "$HOME/.local/bin/sway-screen-lock"
-link_file local/bin/sway-suspend "$HOME/.local/bin/sway-suspend"
-link_file local/bin/sway-set-wallpaper "$HOME/.local/bin/sway-set-wallpaper"
+link_file local/bin/screen-lock "$HOME/.local/bin/screen-lock"
+link_file local/bin/suspend "$HOME/.local/bin/suspend"
+link_file local/bin/set-wallpaper "$HOME/.local/bin/set-wallpaper"
 link_file local/bin/waybar "$HOME/.local/bin/waybar"
 link_file zshrc "$HOME/.zshrc" backup
 link_file emacs "$HOME/.emacs" backup
@@ -109,8 +107,8 @@ Manual setup:
   - Keymapper: install https://github.com/houmain/keymapper, enable/start
     keymapperd.
   - Different monitors: update ~/.config/sway/monitors.json using the identities
-    from ~/.local/bin/setup-sway-monitors --list, then run
-    ~/.local/bin/setup-sway-monitors to regenerate the display configuration,
+    from ~/.local/bin/setup-monitors --list, then run
+    ~/.local/bin/setup-monitors to regenerate the display configuration,
     reload Sway, and apply the layout.
     The helper requires a laptop panel and saved left/right monitor entries.
 EOF
