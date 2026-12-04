@@ -229,6 +229,11 @@ def watch_outputs(config_path):
             previous_identifiers = connected_identifiers(outputs)
             try:
                 apply_layout(outputs, config_path)
+                result = subprocess.run([str(Path.home() / ".local/bin/set-wallpaper")])
+                if result.returncode:
+                    raise RuntimeError(
+                        f"Layout applied, but set-wallpaper failed (exit status {result.returncode})"
+                    )
             except (OSError, ValueError, KeyError, RuntimeError) as error:
                 print(f"Monitor layout failed: {error}", file=sys.stderr, flush=True)
         raise RuntimeError(f"Sway event subscription ended (exit status {subscription.wait()})")
